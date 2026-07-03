@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  CREATED
+  FUNDS_LOCKED
+  SHIPPED
+  IN_TRANSIT
+  DELIVERED
+  CONFIRMED
+  DISPUTED
+  RESOLVED_RELEASE
+  RESOLVED_REFUND
+}
+
+model PaymentRequest {
+  id        String   @id @default(cuid())
+  code      String   @unique
+
+  // Product details (seller fills these)
+  productName           String
+  productDescription    String
+  amountNgn             Float         // Original price in Naira
+  amountUsdc            Float         // Equivalent in USDC at time of creation
+  estimatedDeliveryDays Int
+  buyerName             String?
+
+  // Wallet addresses
+  sellerWallet          String        // Seller's Solana public key (receives USDC)
+
+  // Buyer payment info
+  buyerEmail            String?       // For Paystack
+  paystackReference     String?       // Paystack transaction reference
+
+  status    OrderStatus @default(CREATED)
+
+  // Shipping info (seller fills after payment)
+  courier        String?
+  trackingNumber String?
+  shippingDate   DateTime?
+
+  paidAt      DateTime?
+  confirmedAt DateTime?
+
+  dispute   Dispute?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Dispute {
+  id        String   @id @default(cuid())
+  order     PaymentRequest @relation(fields: [orderId], references: [id])
+  orderId   String   @unique
+
+  openedBy  String
+  reason    String?
+
+  resolution String?
+  resolvedAt DateTime?
+
+  evidence  Evidence[]
+  createdAt DateTime @default(now())
+}
+
+model Evidence {
+  id        String   @id @default(cuid())
+  dispute   Dispute  @relation(fields: [disputeId], references: [id])
+  disputeId String
+
+  type        String
+  submittedBy String
+  content     String @db.Text
+
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+* {
+  border-color: theme('colors.rule');
+}
+
+body {
+  background-image:
+    linear-gradient(rgba(22, 32, 50, 0.025) 1px, transparent 1px);
+  background-size: 100% 2.1rem;
+}
+
+a, button, input, select, textarea {
+  outline-color: theme('colors.brass.DEFAULT');
+}
+
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid theme('colors.brass.DEFAULT');
+  outline-offset: 2px;
+}
+
+.ledger-rule {
+  border-top: 1px solid theme('colors.rule');
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
