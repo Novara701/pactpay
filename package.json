@@ -1,5 +1,8 @@
 {
   "name": "pactpay",
+  "engines": {
+  "node": "22.x"
+}
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -13,7 +16,7 @@
   "dependencies": {
     "@coral-xyz/borsh": "^0.29.0",
     "@prisma/client": "5.18.0",
-    "@solana/web3.js": "^1.87.6",
+    "@solana/web3.js": "1.87.6",
     "next": "14.2.5",
     "react": "18.3.1",
     "react-dom": "18.3.1",
