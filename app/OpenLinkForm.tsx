@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Card, CardHeader, CardTitle, CardContent, Button, Input } from '@/components/ui';
 
 function extractCode(input: string): string | null {
   const trimmed = input.trim();
@@ -29,22 +30,30 @@ export function OpenLinkForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
-      <input
-        type="text"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        placeholder="pactpay.app/pay/8Ghk29Lm"
-        className="flex-1 border border-rule bg-transparent px-4 py-3 font-mono text-sm placeholder:text-ink-light/60"
-        aria-label="Payment link or code"
-      />
-      <button
-        type="submit"
-        className="border border-ink px-6 py-3 font-medium hover:bg-ink hover:text-paper transition-colors whitespace-nowrap"
-      >
-        Open link
-      </button>
-      {error && <p className="text-rust text-sm sm:basis-full">{error}</p>}
-    </form>
+    <Card className="elevated">
+      <CardHeader className="pb-6">
+        <CardTitle className="text-sm">Open a payment link</CardTitle>
+      </CardHeader>
+      <CardContent className="pb-0 space-y-4">
+        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
+          <Input
+            type="text"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="pactpay.app/pay/8Ghk29Lm"
+            className="flex-1 font-mono text-sm placeholder:text-ink-light/60"
+            aria-label="Payment link or code"
+          />
+          <Button type="submit" className="whitespace-nowrap">
+            Open link
+          </Button>
+          {error && (
+            <div className="rounded-lg border border-rustLight bg-rustLight/50 px-4 py-3 text-rust text-sm sm:basis-full">
+              {error}
+            </div>
+          )}
+        </form>
+      </CardContent>
+    </Card>
   );
 }

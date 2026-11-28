@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui';
 import { BuyerTrackingClient } from './BuyerTrackingClient';
 
 export default async function OrderPage({ params }: { params: { code: string } }) {
@@ -8,9 +9,19 @@ export default async function OrderPage({ params }: { params: { code: string } }
   if (!order) {
     return (
       <main className="mx-auto max-w-lg px-6 py-24 text-center">
-        <p className="font-mono text-xs tracking-[0.2em] text-rust uppercase mb-3">Not found</p>
-        <h1 className="font-display text-2xl mb-3">No order found for this link</h1>
-        <Link href="/" className="underline underline-offset-4">Back to PactPay</Link>
+        <Card className="mx-auto max-w-md elevated p-10">
+          <CardHeader>
+            <CardTitle className="text-xl">Order not found</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-ink-light mb-6">
+              No order found for this link. Double-check the link the seller sent you.
+            </p>
+            <Link href="/" className="underline underline-offset-4 hover:text-ink transition-colors">
+              Back to PactPay
+            </Link>
+          </CardContent>
+        </Card>
       </main>
     );
   }
@@ -18,19 +29,33 @@ export default async function OrderPage({ params }: { params: { code: string } }
   if (order.status === 'CREATED') {
     return (
       <main className="mx-auto max-w-lg px-6 py-24 text-center">
-        <p className="font-mono text-xs tracking-[0.2em] text-brass-dark uppercase mb-3">Not yet paid</p>
-        <h1 className="font-display text-2xl mb-3">Payment hasn&apos;t been made yet</h1>
-        <p className="text-ink-light mb-8">Once the buyer pays, tracking will appear here.</p>
-        <a href={`/pay/${order.code}`} className="underline underline-offset-4">Go to the payment page →</a>
+        <Card className="mx-auto max-w-md elevated p-10">
+          <CardHeader>
+            <CardTitle className="text-xl">Payment hasn’t been made yet</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-ink-light mb-6">
+              Once the buyer pays, tracking will appear here.
+            </p>
+            <Link
+              href={`/pay/${order.code}`}
+              className="inline-flex items-center gap-2 underline underline-offset-4 hover:text-ink transition-colors"
+            >
+              Go to the payment page →
+            </Link>
+          </CardContent>
+        </Card>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto max-w-xl px-6 py-16 sm:py-20">
-      <Link href="/" className="text-sm text-ink-light hover:text-ink underline-offset-4 hover:underline">
-        ← PactPay
-      </Link>
+    <main className="mx-auto max-w-2xl px-6 py-16 sm:py-20">
+      <div className="flex items-center gap-2 mb-8">
+        <Link href="/" className="text-sm text-ink-light hover:text-ink underline-offset-4 hover:underline">
+          ← PactPay
+        </Link>
+      </div>
       <BuyerTrackingClient
         order={{
           code: order.code,
