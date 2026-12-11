@@ -6,36 +6,43 @@ const config: Config = {
     extend: {
       colors: {
         ink: {
-          DEFAULT: '#0B1120', // deep navy — primary dark surfaces & text
-          light: '#64748B',   // slate-500 secondary text
+          DEFAULT: '#F5F4F0', // warm alabaster — primary text on dark canvas
+          light: '#949BA8',   // cool slate gray — secondary text
+          muted: '#5F6673',   // subtle muted captions
         },
         paper: {
-          DEFAULT: '#F8FAFC', // slate-50 — clean background
-          dim: '#F1F5F9',     // slate-100 — subtle surface
+          DEFAULT: '#08090C', // deep obsidian canvas
+          dim: '#0E1016',     // elevated dark band
         },
         vault: {
-          DEFAULT: '#FFFFFF', // pure white card surface
-        },
-        seal: {
-          DEFAULT: '#059669', // emerald-600 — secured / success
-          dark: '#047857',    // emerald-700
-          light: '#D1FAE5',   // emerald-100 — subtle bg
+          DEFAULT: '#101218', // primary dark card surface
+          elevated: '#161922', // elevated modal/card surface
         },
         brass: {
-          DEFAULT: '#D97706', // amber-600 — primary brand / gold
-          dark: '#B45309',    // amber-800
-          light: '#FEF3C7',   // amber-100 — subtle bg
+          DEFAULT: '#FF5A36', // warm terracotta-ember — primary signature accent
+          dark: '#E04320',    // hover ember
+          light: 'rgba(255, 90, 54, 0.14)',
         },
-        rule: '#E2E8F0',      // slate-200 — borders
-        rust: '#DC2626',      // red-600 — danger / dispute
-        rustLight: '#FEE2E2', // red-100 — subtle danger bg
-        slate: '#1E293B',     // slate-800 — dark card surface
-        blue: '#1E3A8A',      // blue-900 — deep brand accent
+        seal: {
+          DEFAULT: '#10B981', // emerald — escrow secured / verified
+          dark: '#059669',
+          light: 'rgba(16, 185, 129, 0.14)',
+        },
+        azure: {
+          DEFAULT: '#38BDF8', // cool slate-cyan — architectural rim-light
+          light: 'rgba(56, 189, 248, 0.12)',
+        },
+        rule: {
+          DEFAULT: 'rgba(255, 255, 255, 0.08)',
+          strong: 'rgba(255, 255, 255, 0.16)',
+        },
+        rust: '#F87171',
+        rustLight: 'rgba(239, 68, 68, 0.14)',
       },
       fontFamily: {
-        display: ['var(--font-fraunces)', 'serif'],
-        sans: ['var(--font-plex-sans)', 'sans-serif'],
-        mono: ['var(--font-plex-mono)', 'monospace'],
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'Georgia', 'serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       borderRadius: {
         none: '0px',
@@ -44,20 +51,20 @@ const config: Config = {
         lg: '12px',
         xl: '16px',
         '2xl': '24px',
-        '3xl': '32px',
+        '3xl': '28px',
         full: '9999px',
       },
       boxShadow: {
-        sm: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-        DEFAULT:
-          '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
-        md: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
-        lg: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
-        card: '0 20px 25px -5px rgb(0 0 0 / 0.06), 0 8px 10px -6px rgb(0 0 0 / 0.06)',
-        glow: '0 0 40px rgb(5 150 105 / 0.10)',
+        sm: '0 1px 2px 0 rgb(0 0 0 / 0.4)',
+        DEFAULT: '0 4px 12px -2px rgb(0 0 0 / 0.5)',
+        md: '0 10px 24px -4px rgb(0 0 0 / 0.6)',
+        lg: '0 20px 40px -8px rgb(0 0 0 / 0.7)',
+        card: '0 24px 48px -12px rgb(0 0 0 / 0.75), inset 0 1px 0 0 rgba(255,255,255,0.06)',
+        glow: '0 0 36px rgba(16, 185, 129, 0.18)',
+        ember: '0 0 36px rgba(255, 90, 54, 0.25)',
       },
       transitionTimingFunction: {
-        smooth: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        smooth: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
     },
   },

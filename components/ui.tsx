@@ -4,7 +4,7 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 /* ------------------------------------------------------------------ */
-/*  Card — the core banking surface                                   */
+/*  Card — architectural dark vault surface                           */
 /* ------------------------------------------------------------------ */
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'default' | 'outline' | 'elevated' | 'ghost';
@@ -18,12 +18,14 @@ export function Card({
   children,
   ...props
 }: CardProps) {
-  const base = 'rounded-3xl border border-rule transition-shadow duration-200 smooth';
+  const base =
+    'rounded-2xl border border-rule backdrop-blur-sm transition-all duration-300 ease-smooth';
   const variants: Record<string, string> = {
-    default: 'bg-vault shadow-sm',
-    outline: 'bg-vault border-2',
-    elevated: 'bg-vault shadow-card',
-    ghost: 'bg-paper/dim border-transparent',
+    default: 'bg-vault/95 shadow-sm',
+    outline: 'bg-paper-dim/90 border-rule-strong',
+    elevated:
+      'bg-gradient-to-b from-vault-elevated/95 to-vault/98 border-rule-strong shadow-card',
+    ghost: 'bg-white/[0.02] border-transparent',
   };
   return (
     <div className={cn(base, variants[variant], className)} {...props}>
@@ -38,7 +40,7 @@ export interface CardHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
 export function CardHeader({ className, ...props }: CardHeaderProps) {
   return (
     <div
-      className={cn('flex flex-col space-y-1.5 pb-6', className)}
+      className={cn('flex flex-col space-y-1.5 pb-5', className)}
       {...props}
     />
   );
@@ -51,7 +53,7 @@ export function CardTitle({ className, ...props }: CardTitleProps) {
   return (
     <h3
       className={cn(
-        'text-2xl font-display tracking-tight text-ink',
+        'text-xl sm:text-2xl font-semibold tracking-tight text-ink',
         className
       )}
       {...props}
@@ -69,7 +71,7 @@ export function CardDescription({
 }: CardDescriptionProps) {
   return (
     <p
-      className={cn('text-sm text-ink-light', className)}
+      className={cn('text-sm text-ink-light leading-relaxed', className)}
       {...props}
     />
   );
@@ -79,9 +81,7 @@ export interface CardContentProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;
 }
 export function CardContent({ className, ...props }: CardContentProps) {
-  return (
-    <div className={cn('pb-6 pt-0', className)} {...props} />
-  );
+  return <div className={cn('pb-6 pt-0', className)} {...props} />;
 }
 
 export interface CardFooterProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -90,18 +90,21 @@ export interface CardFooterProps extends React.HTMLAttributes<HTMLDivElement> {
 export function CardFooter({ className, ...props }: CardFooterProps) {
   return (
     <div
-      className={cn('flex items-center pt-6 pb-0 border-t border-rule/60', className)}
+      className={cn(
+        'flex items-center pt-5 pb-0 border-t border-rule',
+        className
+      )}
       {...props}
     />
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Button — primary, outline, ghost, danger                          */
+/*  Button — primary ember, crisp ink, outline, ghost, danger, seal   */
 /* ------------------------------------------------------------------ */
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'outline' | 'ghost' | 'danger' | 'success';
+  variant?: 'primary' | 'light' | 'outline' | 'ghost' | 'danger' | 'success';
   size?: 'sm' | 'md' | 'lg';
   className?: string;
   children?: React.ReactNode;
@@ -110,15 +113,17 @@ export interface ButtonProps
 
 const buttonVariants: Record<string, string> = {
   primary:
-    'bg-brass text-vault font-medium rounded-xl px-5 py-3 hover:bg-brass-dark focus:outline-none transition-all duration-200 smooth active:scale-[0.98]',
+    'bg-gradient-to-r from-[#FF5A36] to-[#FF3D5A] text-white font-medium rounded-xl hover:brightness-110 shadow-ember focus:outline-none transition-all duration-200 ease-smooth active:scale-[0.98]',
+  light:
+    'bg-ink text-paper font-medium rounded-xl hover:bg-white focus:outline-none transition-all duration-200 ease-smooth active:scale-[0.98]',
   outline:
-    'border border-rule bg-vault text-ink font-medium rounded-xl px-5 py-3 hover:bg-paper/dim focus:outline-none transition-all duration-200 smooth active:scale-[0.98]',
+    'border border-rule-strong bg-white/[0.03] text-ink font-medium rounded-xl hover:bg-white/[0.08] hover:border-white/25 focus:outline-none transition-all duration-200 ease-smooth active:scale-[0.98]',
   ghost:
-    'bg-transparent text-ink-light font-medium rounded-xl px-5 py-3 hover:bg-paper/dim focus:outline-none transition-all duration-200 smooth active:scale-[0.98]',
+    'bg-transparent text-ink-light font-medium rounded-xl hover:bg-white/[0.06] hover:text-ink focus:outline-none transition-all duration-200 ease-smooth active:scale-[0.98]',
   danger:
-    'border border-rust text-rust font-medium rounded-xl px-5 py-3 hover:bg-rustLight focus:outline-none transition-all duration-200 smooth active:scale-[0.98]',
+    'border border-rust/40 bg-rustLight text-rust font-medium rounded-xl hover:bg-rust/20 focus:outline-none transition-all duration-200 ease-smooth active:scale-[0.98]',
   success:
-    'bg-seal text-vault font-medium rounded-xl px-5 py-3 hover:bg-seal-dark focus:outline-none transition-all duration-200 smooth active:scale-[0.98]',
+    'bg-seal text-paper font-semibold rounded-xl hover:bg-emerald-400 shadow-glow focus:outline-none transition-all duration-200 ease-smooth active:scale-[0.98]',
 };
 
 const buttonSizes: Record<string, string> = {
@@ -140,7 +145,7 @@ export function Button({
   return (
     <Comp
       className={cn(
-        'inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none',
+        'inline-flex items-center justify-center gap-2 disabled:opacity-45 disabled:pointer-events-none cursor-pointer',
         buttonVariants[variant],
         buttonSizes[size],
         className
@@ -154,7 +159,7 @@ export function Button({
 }
 
 /* ------------------------------------------------------------------ */
-/*  Input                                                             */
+/*  Input / Textarea / Select                                         */
 /* ------------------------------------------------------------------ */
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   className?: string;
@@ -164,7 +169,7 @@ export function Input({ className, type, ...props }: InputProps) {
     <input
       type={type}
       className={cn(
-        'flex h-11 w-full rounded-md border border-rule bg-vault px-4 py-2 text-sm text-ink placeholder:text-ink-light/50 focus:border-brass focus:ring-1 focus:ring-brass disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200 smooth',
+        'flex h-11 w-full rounded-xl border border-white/10 bg-[#0B0D12] px-4 py-2.5 text-sm text-ink placeholder:text-ink-light/50 focus:border-brass focus:ring-1 focus:ring-brass/40 disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200',
         className
       )}
       {...props}
@@ -172,17 +177,15 @@ export function Input({ className, type, ...props }: InputProps) {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  Textarea                                                          */
-/* ------------------------------------------------------------------ */
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface TextareaProps
+  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   className?: string;
 }
 export function Textarea({ className, ...props }: TextareaProps) {
   return (
     <textarea
       className={cn(
-        'flex w-full rounded-md border border-rule bg-vault px-4 py-2 text-sm text-ink placeholder:text-ink-light/50 focus:border-brass focus:ring-1 focus:ring-brass disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200 smooth',
+        'flex w-full rounded-xl border border-white/10 bg-[#0B0D12] px-4 py-3 text-sm text-ink placeholder:text-ink-light/50 focus:border-brass focus:ring-1 focus:ring-brass/40 disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200',
         className
       )}
       {...props}
@@ -190,17 +193,15 @@ export function Textarea({ className, ...props }: TextareaProps) {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  Select                                                            */
-/* ------------------------------------------------------------------ */
-export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+export interface SelectProps
+  extends React.SelectHTMLAttributes<HTMLSelectElement> {
   className?: string;
 }
 export function Select({ className, ...props }: SelectProps) {
   return (
     <select
       className={cn(
-        'flex h-11 w-full rounded-md border border-rule bg-vault px-4 py-2 text-sm text-ink placeholder:text-ink-light/50 focus:border-brass focus:ring-1 focus:ring-brass disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200 smooth appearance-none',
+        'flex h-11 w-full rounded-xl border border-white/10 bg-[#0B0D12] px-4 py-2.5 text-sm text-ink focus:border-brass focus:ring-1 focus:ring-brass/40 disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200',
         className
       )}
       {...props}
@@ -209,7 +210,7 @@ export function Select({ className, ...props }: SelectProps) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Badge — status labels                                             */
+/*  Badge — dark-surface status indicators                            */
 /* ------------------------------------------------------------------ */
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: 'default' | 'secondary' | 'success' | 'warning' | 'destructive';
@@ -222,26 +223,24 @@ export function Badge({
   children,
   ...props
 }: BadgeProps) {
-  const base = 'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium uppercase tracking-wider transition-colors';
+  const base =
+    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-mono uppercase tracking-wider transition-colors';
   const variants: Record<string, string> = {
-    default: 'border-rule text-ink-light bg-vault',
-    secondary: 'border-rule text-ink-light bg-paper/dim',
-    success: 'border-seal-light text-seal-dark bg-seal-light',
-    warning: 'border-brass-light text-brass-dark bg-brass-light',
-    destructive: 'border-rustLight text-rust bg-rustLight',
+    default: 'border-white/12 text-ink-light bg-white/[0.04]',
+    secondary: 'border-white/10 text-ink-light bg-paper-dim',
+    success: 'border-seal/35 text-emerald-300 bg-seal-light',
+    warning: 'border-brass/35 text-orange-300 bg-brass-light',
+    destructive: 'border-rust/35 text-red-300 bg-rustLight',
   };
   return (
-    <span
-      className={cn(base, variants[variant], className)}
-      {...props}
-    >
+    <span className={cn(base, variants[variant], className)} {...props}>
       {children}
     </span>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Seal — evolved (kept as the brand signature)                      */
+/*  Seal — PactPay luminous dark-vault cryptographic stamp            */
 /* ------------------------------------------------------------------ */
 type SealTone = 'seal' | 'brass' | 'rust';
 
@@ -253,76 +252,125 @@ type SealProps = {
   className?: string;
 };
 
-const TONES: Record<SealTone, { ring: string; text: string; bg: string }> = {
-  seal: { ring: '#059669', text: '#047857', bg: 'rgba(5,150,105,0.08)' },
-  brass: { ring: '#D97706', text: '#B45309', bg: 'rgba(217,119,6,0.08)' },
-  rust: { ring: '#DC2626', text: '#B91C1C', bg: 'rgba(220,38,38,0.08)' },
+const TONES: Record<
+  SealTone,
+  { ring: string; text: string; bg: string; glow: string }
+> = {
+  seal: {
+    ring: '#10B981',
+    text: '#6EE7B7',
+    bg: 'rgba(16, 185, 129, 0.10)',
+    glow: 'rgba(16, 185, 129, 0.25)',
+  },
+  brass: {
+    ring: '#FF5A36',
+    text: '#FFA38C',
+    bg: 'rgba(255, 90, 54, 0.10)',
+    glow: 'rgba(255, 90, 54, 0.25)',
+  },
+  rust: {
+    ring: '#EF4444',
+    text: '#FCA5A5',
+    bg: 'rgba(239, 68, 68, 0.10)',
+    glow: 'rgba(239, 68, 68, 0.25)',
+  },
 };
 
 export function Seal({
   label,
   sublabel,
   tone = 'seal',
-  size = 132,
+  size = 148,
   className = '',
 }: SealProps) {
   const c = TONES[tone];
-  const id = label.replace(/\s+/g, '-').toLowerCase();
+  const uid = React.useId().replace(/:/g, '');
+  const id = `${label.replace(/\s+/g, '-').toLowerCase()}-${uid}`;
 
   return (
-    <svg
-      viewBox="0 0 200 200"
-      width={size}
-      height={size}
-      className={className}
-      style={{ transform: 'rotate(-3deg)' }}
-      role="img"
-      aria-label={`${label}${sublabel ? ', ' + sublabel : ''}`}
+    <div
+      className={cn('relative inline-flex items-center justify-center', className)}
+      style={{ width: size, height: size }}
     >
-      <defs>
-        <filter id={`grain-${id}`}>
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="noise" />
-          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0" />
-        </filter>
-        <path id={`circle-${id}`} d="M 100,100 m -78,0 a 78,78 0 1,1 156,0 a 78,78 0 1,1 -156,0" />
-      </defs>
-
-      <circle cx="100" cy="100" r="92" fill={c.bg} />
-      <circle cx="100" cy="100" r="86" fill="none" stroke={c.ring} strokeWidth="2.5" />
-      <circle cx="100" cy="100" r="78" fill="none" stroke={c.ring} strokeWidth="1" strokeDasharray="1.5 4" />
-
-      <text fontSize="11" letterSpacing="3" fill={c.text} fontFamily="var(--font-plex-mono)" fontWeight={500}>
-        <textPath href={`#circle-${id}`} startOffset="50%" textAnchor="middle">
-          PACTPAY · ESCROW PROTECTED
-        </textPath>
-      </text>
-
-      <text
-        x="100"
-        y={sublabel ? 94 : 104}
-        textAnchor="middle"
-        fontFamily="var(--font-fraunces)"
-        fontWeight={600}
-        fontSize="20"
-        fill={c.text}
+      <div
+        className="absolute inset-2 rounded-full blur-2xl pointer-events-none"
+        style={{ background: c.glow }}
+      />
+      <svg
+        viewBox="0 0 200 200"
+        width={size}
+        height={size}
+        className="relative"
+        style={{ transform: 'rotate(-3deg)' }}
+        role="img"
+        aria-label={`${label}${sublabel ? ', ' + sublabel : ''}`}
       >
-        {label}
-      </text>
-      {sublabel && (
+        <defs>
+          <path
+            id={`circle-${id}`}
+            d="M 100,100 m -76,0 a 76,76 0 1,1 152,0 a 76,76 0 1,1 -152,0"
+          />
+        </defs>
+
+        <circle cx="100" cy="100" r="94" fill={c.bg} />
+        <circle
+          cx="100"
+          cy="100"
+          r="90"
+          fill="none"
+          stroke={c.ring}
+          strokeWidth="1.5"
+          strokeOpacity="0.65"
+        />
+        <circle
+          cx="100"
+          cy="100"
+          r="82"
+          fill="none"
+          stroke={c.ring}
+          strokeWidth="1"
+          strokeDasharray="2 5"
+          className="animate-spin-slow origin-center"
+        />
+
+        <text
+          fontSize="10"
+          letterSpacing="3.4"
+          fill={c.text}
+          fontFamily="ui-monospace, monospace"
+          fontWeight={500}
+        >
+          <textPath href={`#circle-${id}`} startOffset="50%" textAnchor="middle">
+            PACTPAY · SOLANA ESCROW VAULT
+          </textPath>
+        </text>
+
         <text
           x="100"
-          y="114"
+          y={sublabel ? 95 : 105}
           textAnchor="middle"
-          fontFamily="var(--font-plex-sans)"
-          fontSize="10.5"
-          fill={c.text}
-          opacity={0.85}
+          fontFamily="var(--font-display), Georgia, serif"
+          fontWeight={600}
+          fontStyle="italic"
+          fontSize="20"
+          fill="#F5F4F0"
         >
-          {sublabel}
+          {label}
         </text>
-      )}
-
-      <rect x="0" y="0" width="200" height="200" filter={`url(#grain-${id})`} opacity="0.5" />
-    </svg>
+        {sublabel && (
+          <text
+            x="100"
+            y="116"
+            textAnchor="middle"
+            fontFamily="var(--font-sans), sans-serif"
+            fontSize="10.5"
+            fill={c.text}
+            opacity={0.9}
+          >
+            {sublabel.length > 22 ? `${sublabel.slice(0, 21)}…` : sublabel}
+          </text>
+        )}
+      </svg>
+    </div>
   );
 }
