@@ -1,7 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Lock, ShieldCheck, AlertCircle } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, Button, Badge, Input } from '@/components/ui';
+import { ArrowDiagonal } from '@/components/MotionPrimitives';
 
 type DisputeRow = {
   id: string;
@@ -59,112 +63,136 @@ export function AdminClient() {
 
   if (!authed) {
     return (
-      <main className="mx-auto max-w-lg px-6 py-20 text-center">
-        <Card className="mx-auto max-w-md elevated p-10">
-          <CardHeader>
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="max-w-md mx-auto py-8"
+      >
+        <Card variant="elevated" className="p-8 sm:p-10">
+          <CardHeader className="pb-6">
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-brass/30 bg-brass-light text-brass">
+              <Lock className="w-5 h-5" />
+            </div>
             <CardTitle className="text-2xl">Admin access</CardTitle>
-            <p className="text-ink-light mt-3">Enter the admin secret to review disputes.</p>
+            <p className="text-sm text-ink-light mt-1">
+              Enter the admin secret to inspect open escrow disputes.
+            </p>
           </CardHeader>
-          <CardContent className="pb-0 space-y-4">
+          <CardContent className="pb-0">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 load(secret);
               }}
-              className="space-y-3"
+              className="space-y-4"
             >
               <div>
-                <label className="block text-sm font-medium mb-2 text-ink">Admin secret</label>
+                <label className="block text-sm font-medium mb-2 text-ink" htmlFor="admin-secret">
+                  Admin secret
+                </label>
                 <Input
+                  id="admin-secret"
                   type="password"
                   value={secret}
                   onChange={(e) => setSecret(e.target.value)}
-                  placeholder="••••••••"
-                  className="font-mono text-sm"
+                  placeholder="••••••••••••"
+                  className="font-mono text-sm h-12"
                 />
               </div>
               {error && (
-                <div className="rounded-lg border border-rustLight bg-rustLight/50 px-4 py-3 text-rust text-sm">
-                  {error}
+                <div className="flex items-start gap-2.5 rounded-xl border border-rust/40 bg-rustLight px-4 py-3 text-rust text-sm">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{error}</span>
                 </div>
               )}
-              <Button type="submit" disabled={loading} className="w-full">
-                {loading ? 'Checking…' : 'Enter'}
+              <Button type="submit" disabled={loading} size="lg" className="w-full">
+                {loading ? 'Checking…' : 'Enter console'}
               </Button>
             </form>
           </CardContent>
         </Card>
-      </main>
+      </motion.div>
     );
   }
 
   if (disputes.length === 0) {
     return (
-      <main className="mx-auto max-w-2xl px-6 py-20 text-center">
-        <Card className="mx-auto max-w-md elevated p-10">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="max-w-md mx-auto py-8 text-center"
+      >
+        <Card variant="elevated" className="p-8 sm:p-10">
+          <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full border border-seal/30 bg-seal-light text-seal">
+            <ShieldCheck className="w-6 h-6" />
+          </div>
           <CardHeader>
             <CardTitle className="text-xl">No open disputes</CardTitle>
-            <p className="text-ink-light mt-3">All clear — nothing needs your attention right now.</p>
+            <p className="text-sm text-ink-light mt-2">
+              All clear — no escrow orders currently require arbitration.
+            </p>
           </CardHeader>
           <CardContent className="pb-0">
-            <Button variant="outline" asChild>
-              <a href="/" className="w-full">← Back to PactPay</a>
-            </Button>
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-ink hover:bg-white/[0.08] transition-colors"
+            >
+              ← Back to PactPay
+            </Link>
           </CardContent>
         </Card>
-      </main>
+      </motion.div>
     );
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-20">
-      <div className="flex items-baseline justify-between mb-10">
-        <div>
-          <h1 className="text-3xl sm:text-4xl font-display tracking-tight text-ink mb-1">Admin · Disputes</h1>
-          <p className="text-ink-light text-sm">{disputes.length} dispute{disputes.length !== 1 ? 's' : ''} needing review</p>
-        </div>
-        <Button variant="outline" asChild>
-          <a href="/" className="flex items-center gap-2 px-4 py-2.5 text-sm">← Back to PactPay</a>
-        </Button>
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+      <div className="flex items-center justify-between">
+        <p className="font-mono text-xs text-ink-light">
+          {disputes.length} open dispute{disputes.length !== 1 ? 's' : ''} needing review
+        </p>
       </div>
 
-      <ul className="space-y-3">
+      <div className="border-t border-white/[0.08]">
         {disputes.map((d) => (
-          <li key={d.id} className="group">
-            <Card className="elevated hover:shadow-lg transition-shadow duration-200 smooth">
-              <a
-                href={`/admin/${d.id}`}
-                className="flex items-start justify-between gap-4 p-6 group-hover:bg-paper/dim transition-colors"
-              >
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium group-hover:underline underline-offset-4">
-                    {d.order.productName}
-                  </p>
+          <Link
+            key={d.id}
+            href={`/admin/${d.id}`}
+            className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] py-6 px-3 hover:bg-white/[0.025] transition-colors"
+          >
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex items-center gap-2.5">
+                <Badge variant="warning">{d.order.code}</Badge>
+                <span className="font-mono text-xs text-ink-muted">
+                  opened by {d.openedBy} · {new Date(d.createdAt).toLocaleDateString()}
+                </span>
+              </div>
+              <p className="text-lg font-semibold text-ink group-hover:text-brass transition-colors">
+                {d.order.productName}
+              </p>
+              {d.reason && (
+                <p className="text-sm text-ink-light line-clamp-1">
+                  “{d.reason}”
+                </p>
+              )}
+            </div>
 
-                  <p className="text-sm text-ink-light mt-1">
-                    ₦{d.order.amountNgn.toLocaleString()} · opened by {d.openedBy}
-                  </p>
-
-                  {d.reason && (
-                    <p className="text-sm text-ink-light mt-2 line-clamp-1">
-                      &quot;{d.reason}&quot;
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-3 ml-2 shrink-0">
-                  <Badge variant="secondary" className="text-[10px]">
-                    {d.order.code}
-                  </Badge>
-                  <span className="text-xs font-mono text-ink-light whitespace-nowrap pt-1">
-                    {new Date(d.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
-              </a>
-            </Card>
-          </li>
+            <div className="flex items-center gap-4 shrink-0">
+              <div className="text-left sm:text-right">
+                <p className="font-mono text-sm font-semibold text-ink">
+                  ₦{d.order.amountNgn.toLocaleString()}
+                </p>
+                <p className="font-mono text-xs text-seal">
+                  {d.order.amountUsdc.toFixed(2)} USDC
+                </p>
+              </div>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-white/[0.03] text-ink-light group-hover:border-brass group-hover:bg-brass group-hover:text-white transition-all">
+                <ArrowDiagonal className="w-4 h-4" />
+              </span>
+            </div>
+          </Link>
         ))}
-      </ul>
-    </main>
+      </div>
+    </motion.div>
   );
 }

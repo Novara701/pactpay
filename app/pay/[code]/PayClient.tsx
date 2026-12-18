@@ -1,9 +1,21 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import { Seal } from '@/components/ui';
-import { Card, CardHeader, CardTitle, CardContent, Button } from '@/components/ui';
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { ShieldCheck, Info, Lock, AlertCircle } from 'lucide-react';
+import {
+  Seal,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  Badge,
+  Input,
+  Button,
+} from '@/components/ui';
+import { ArrowDiagonal } from '@/components/MotionPrimitives';
+import { saveRecentDeal } from '@/components/InteractiveTools';
 
 type OrderView = {
   code:                  string;
@@ -24,30 +36,44 @@ export function PayClient({ order }: { order: OrderView }) {
   const fmtNgn  = `₦${order.amountNgn.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`;
   const fmtUsdc = `${order.amountUsdc.toFixed(2)} USDC`;
 
-  // Already paid or further along
+  useEffect(() => {
+    saveRecentDeal({
+      code: order.code,
+      productName: order.productName,
+      amountNgn: order.amountNgn,
+      role: 'buyer',
+      savedAt: Date.now(),
+    });
+  }, [order.code, order.productName, order.amountNgn]);
+
   if (order.status !== 'CREATED') {
     return (
-      <div className="mt-10 text-center py-12">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mt-8 text-center py-8"
+      >
         <div className="flex justify-center mb-8">
-          <Seal label="Funds Secured" sublabel={order.productName} tone="seal" size={180} />
+          <Seal label="Funds Secured" sublabel={order.productName} tone="seal" size={184} />
         </div>
-        <Card className="max-w-sm mx-auto elevated p-8 text-center">
+        <Card variant="elevated" className="max-w-md mx-auto p-8 text-center">
           <CardHeader>
-            <CardTitle className="text-xl">Payment received</CardTitle>
+            <CardTitle className="text-xl">Payment already received</CardTitle>
           </CardHeader>
-          <CardContent>
-            <p className="text-ink-light mb-6">
-              This order has already been paid and is currently being processed.
+          <CardContent className="pb-0">
+            <p className="text-ink-light text-sm mb-6 leading-relaxed">
+              This order has already been funded into escrow and is currently in progress.
             </p>
             <Link
               href={`/order/${order.code}`}
-              className="inline-flex items-center justify-center gap-2 bg-ink text-vault px-6 py-3 font-medium rounded-xl hover:bg-ink/90 transition-all duration-200 smooth active:scale-[0.98]"
+              className="group inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-6 py-3 text-sm font-medium text-paper hover:bg-white transition-all"
             >
-              Track this order →
+              <span>Track this order</span>
+              <ArrowDiagonal className="w-4 h-4" />
             </Link>
           </CardContent>
         </Card>
-      </div>
+      </motion.div>
     );
   }
 
@@ -72,7 +98,6 @@ export function PayClient({ order }: { order: OrderView }) {
         setError(json.error || 'Could not initialize payment. Please try again.');
         return;
       }
-      // Redirect to Paystack checkout — buyer pays in Naira here
       window.location.href = json.authorizationUrl;
     } catch {
       setError('Could not reach the server. Check your connection and try again.');
@@ -82,118 +107,140 @@ export function PayClient({ order }: { order: OrderView }) {
   }
 
   return (
-    <div className="mt-8">
-      <div className="flex items-baseline justify-between mb-8">
-        <div>
-          <p className="font-mono text-xs tracking-[0.2em] text-brass uppercase mb-2">
-            Secure payment request
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-display tracking-tight text-ink mb-3">
-            {order.productName}
-          </h1>
-          {order.productDescription && (
-            <p className="text-ink-light leading-relaxed mb-6">
-              {order.productDescription}
-            </p>
-          )}
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="space-y-6"
+    >
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Badge variant="warning">Secure Payment Request</Badge>
+          <span className="font-mono text-xs text-ink-muted">#{order.code}</span>
         </div>
+        <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-ink">
+          {order.productName}
+        </h1>
+        {order.productDescription && (
+          <p className="text-ink-light leading-relaxed max-w-xl">
+            {order.productDescription}
+          </p>
+        )}
       </div>
 
       {/* Order summary */}
-      <Card className="elevated mb-10">
-        <CardHeader className="pb-6">
-          <CardTitle className="text-sm">Order summary</CardTitle>
+      <Card variant="elevated" className="p-6 sm:p-8">
+        <CardHeader className="pb-4 border-b border-white/[0.08]">
+          <CardTitle className="text-sm font-mono uppercase tracking-widest text-ink-light">
+            Escrow Summary
+          </CardTitle>
         </CardHeader>
-        <CardContent className="pb-0 space-y-0">
-          <Row label="Amount" value={fmtNgn} highlight />
-          <Row label="Held in escrow as" value={fmtUsdc} mono />
-          <Row label="Estimated delivery" value={`${order.estimatedDeliveryDays} day${order.estimatedDeliveryDays === 1 ? '' : 's'}`} />
-          <Row label="Escrow protection" value="Funds locked until you confirm delivery" />
+        <CardContent className="pb-0 pt-2">
+          <Row label="Amount due" value={fmtNgn} highlight />
+          <Row label="Locked in escrow as" value={fmtUsdc} mono accent />
+          <Row
+            label="Estimated delivery"
+            value={`${order.estimatedDeliveryDays} day${order.estimatedDeliveryDays === 1 ? '' : 's'}`}
+          />
+          <Row
+            label="Escrow protection"
+            value="Funds locked until you confirm delivery"
+          />
         </CardContent>
       </Card>
 
-      {/* How it works box */}
-      <Card className="mb-10">
-        <CardHeader className="pb-6 flex items-start gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brass/10 text-brass">
-            ℹ
+      {/* How this works */}
+      <Card className="p-6 sm:p-7">
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brass/30 bg-brass/10 text-brass">
+            <Info className="w-4 h-4" />
           </div>
-          <div>
-            <CardTitle className="text-sm">How this works</CardTitle>
+          <div className="space-y-2.5 text-sm text-ink-light leading-relaxed">
+            <p className="font-medium text-ink">How your payment is protected</p>
+            <p>
+              You pay <strong className="text-ink">{fmtNgn}</strong> via Paystack checkout. Your funds are immediately converted to{' '}
+              <span className="font-mono text-seal">{fmtUsdc}</span> and locked inside a Solana smart contract — the seller cannot withdraw them yet.
+            </p>
+            <p>
+              Once you receive the item and click <em className="text-ink">Confirm Delivery</em>, the funds release to the seller. If anything goes wrong, you can open a dispute and submit evidence for admin review.
+            </p>
           </div>
-        </CardHeader>
-        <CardContent className="pb-0 space-y-4">
-          <p className="text-sm text-ink-light leading-relaxed">
-            <span className="text-ink font-medium">How this works:</span> You pay{' '}
-            <strong>{fmtNgn}</strong> through a secure checkout. Your money is
-            immediately converted to USDC and locked in a smart contract — the
-            seller can’t touch it yet.
-          </p>
-          <p className="text-sm text-ink-light leading-relaxed">
-            Once you receive the product and click <em>Confirm Delivery</em>,
-            the funds are automatically released to the seller. If anything goes
-            wrong, you can open a dispute instead and a PactPay admin will
-            review both sides.
-          </p>
-        </CardContent>
+        </div>
       </Card>
 
       {/* Payment form */}
-      <Card className="elevated">
-        <CardHeader className="pb-6">
-          <CardTitle className="text-sm">Complete payment</CardTitle>
+      <Card variant="elevated" className="p-6 sm:p-8">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-lg">Complete checkout</CardTitle>
         </CardHeader>
-        <CardContent className="pb-0 space-y-6">
-          <form onSubmit={handlePay} className="space-y-4">
+        <CardContent className="pb-0">
+          <form onSubmit={handlePay} className="space-y-5">
             <div>
               <label className="block text-sm font-medium mb-2 text-ink" htmlFor="email">
                 Your email address
               </label>
-              <input
+              <Input
                 id="email"
                 type="email"
                 value={email}
-                onChange={e => setEmail(e.target.value)}
+                onChange={(e) => setEmail(e.target.value)}
                 required
                 placeholder="you@example.com"
-                className="w-full h-11 rounded-lg border border-rule bg-vault px-4 py-2.5 placeholder:text-ink-light/50 focus:border-brass focus:ring-1 focus:ring-brass"
+                className="h-12"
               />
               <p className="text-xs text-ink-light mt-2">
-                Used for your payment receipt. We don’t spam.
+                Used only for your Paystack receipt and order updates.
               </p>
             </div>
 
             {error && (
-              <div className="rounded-lg border border-rustLight bg-rustLight/50 px-4 py-3 text-rust text-sm">
-                {error}
+              <div className="flex items-start gap-2.5 rounded-xl border border-rust/40 bg-rustLight px-4 py-3 text-rust text-sm">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{error}</span>
               </div>
             )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-ink text-vault px-8 py-4 font-medium rounded-xl hover:bg-ink/90 transition-all duration-200 smooth active:scale-[0.98] disabled:opacity-50 text-lg"
-            >
-              {loading ? 'Redirecting to checkout…' : `Pay ${fmtNgn} securely`}
-            </button>
+            <Button type="submit" disabled={loading} size="lg" className="w-full">
+              <Lock className="w-4 h-4" />
+              <span>{loading ? 'Redirecting to Paystack…' : `Pay ${fmtNgn} securely`}</span>
+            </Button>
 
-            <p className="text-xs text-center text-ink-light">
-              Powered by Paystack · Funds locked by Solana smart contract
+            <p className="flex items-center justify-center gap-2 text-xs font-mono text-ink-muted pt-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-seal" />
+              Powered by Paystack · Locked in Solana Escrow
             </p>
           </form>
         </CardContent>
       </Card>
-    </div>
+    </motion.div>
   );
 }
 
-function Row({ label, value, mono, highlight }: {
-  label: string; value: string; mono?: boolean; highlight?: boolean;
+function Row({
+  label,
+  value,
+  mono,
+  highlight,
+  accent,
+}: {
+  label: string;
+  value: string;
+  mono?: boolean;
+  highlight?: boolean;
+  accent?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-between py-4 border-b border-rule/60 last:border-b-0">
+    <div className="flex items-baseline justify-between gap-4 py-3.5 border-b border-white/[0.06] last:border-b-0">
       <dt className="text-ink-light text-sm">{label}</dt>
-      <dd className={`text-right ${mono ? 'font-mono text-sm' : ''} ${highlight ? 'font-semibold text-lg text-ink' : 'text-sm text-ink-light'}`}>
+      <dd
+        className={`text-right ${mono ? 'font-mono text-sm' : ''} ${
+          highlight
+            ? 'font-semibold text-lg sm:text-xl text-ink'
+            : accent
+            ? 'text-seal font-medium'
+            : 'text-sm text-ink'
+        }`}
+      >
         {value}
       </dd>
     </div>

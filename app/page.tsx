@@ -1,139 +1,87 @@
 import Link from 'next/link';
-import { Seal } from '@/components/ui';
-import { OpenLinkForm } from './OpenLinkForm';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, Button } from '@/components/ui';
+import { HeroPortal } from '@/components/HeroPortal';
+import { ScrollStatement, ArrowDiagonal, Reveal } from '@/components/MotionPrimitives';
+import { ChannelGrid } from '@/components/ChannelGrid';
+import { InteractiveTools } from '@/components/InteractiveTools';
+import { WorkflowShowcase } from '@/components/WorkflowShowcase';
+import { ProtectionMatrix } from '@/components/ProtectionMatrix';
 
-const MEETING_PLACES = [
-  'Instagram',
-  'WhatsApp',
-  'Facebook',
-  'Telegram',
-  'A physical shop',
-  'Your own website',
-];
-
-const STEPS = [
-  {
-    n: '01',
-    title: 'You strike a deal, anywhere',
-    body: 'On Instagram, WhatsApp, in person — wherever buyer and seller already talk.',
-  },
-  {
-    n: '02',
-    title: 'Seller requests secure payment',
-    body: 'One form: what’s being sold, the price, how long delivery takes. PactPay turns it into a link.',
-  },
-  {
-    n: '03',
-    title: 'Buyer pays into escrow',
-    body: 'The buyer sees exactly what they’re paying for before sending anything. Funds are held, not handed over.',
-  },
-  {
-    n: '04',
-    title: 'Seller ships, buyer tracks',
-    body: 'The seller adds tracking. The buyer watches the order move, in the open.',
-  },
-  {
-    n: '05',
-    title: 'Confirm — or raise it',
-    body: 'Buyer confirms delivery and funds release. If something’s wrong, either side can open a dispute instead.',
-  },
+const STATEMENT_SEGMENTS = [
+  { text: 'We' },
+  { text: 'don’t' },
+  { text: 'just' },
+  { text: 'process' },
+  { text: 'payments' },
+  { text: '—' },
+  { text: 'we' },
+  { text: 'lock' },
+  { text: 'trust', accent: 'ember' as const },
+  { text: 'into' },
+  { text: 'every' },
+  { text: 'deal.', accent: 'italic' as const },
+  { text: 'Paystack' },
+  { text: 'Naira' },
+  { text: 'rails' },
+  { text: 'meet' },
+  { text: 'Solana', accent: 'seal' as const },
+  { text: 'escrow.' },
 ];
 
 export default function LandingPage() {
   return (
-    <main className="mx-auto max-w-5xl px-6 py-16 sm:py-24 pt-20">
-      <section className="grid sm:grid-cols-[1fr_auto] gap-12 items-center mb-24">
-        <Card className="elevated p-10 sm:p-14">
-          <CardHeader className="mb-8">
-            <p className="font-mono text-xs tracking-[0.2em] text-brass uppercase mb-3">
-              Escrow for deals made anywhere
-            </p>
-            <CardTitle className="text-4xl sm:text-5xl leading-[1.1] mb-5">
-              Pay securely, <em className="italic">wherever</em> you do business.
-            </CardTitle>
-            <CardDescription className="text-lg leading-relaxed max-w-md mb-8">
-              Strike the deal on {MEETING_PLACES.slice(0, 3).join(
-                ', '
-              )}, or anywhere else. PactPay holds the money until the buyer
-              actually has the goods.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/create"
-                className="flex items-center justify-center gap-2 bg-ink text-vault px-8 py-4 font-medium rounded-xl hover:bg-ink/90 transition-all duration-200 smooth active:scale-[0.98]"
-              >
-                Create a payment request
-              </Link>
+    <main>
+      <HeroPortal />
+
+      <ScrollStatement
+        eyebrow="Built for social & direct commerce"
+        segments={STATEMENT_SEGMENTS}
+      />
+
+      <ChannelGrid />
+
+      <InteractiveTools />
+
+      <WorkflowShowcase />
+
+      <ProtectionMatrix />
+
+      {/* Closing CTA Banner */}
+      <section className="py-12 sm:py-20">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6">
+          <Reveal>
+            <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-[#131722] via-[#0D0F15] to-[#08090C] p-8 sm:p-14 text-center shadow-card">
+              <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-64 w-96 rounded-full bg-[#FF5A36]/15 blur-[100px]" />
+              <p className="relative font-mono text-[11px] uppercase tracking-[0.24em] text-brass mb-4">
+                Ready in 30 seconds
+              </p>
+              <h2 className="relative text-3xl sm:text-5xl font-semibold tracking-tight text-ink mb-4 max-w-2xl mx-auto leading-[1.1]">
+                Protect your next deal{' '}
+                <em className="font-display italic font-normal text-brass">
+                  before
+                </em>{' '}
+                money moves.
+              </h2>
+              <p className="relative text-sm sm:text-base text-ink-light max-w-lg mx-auto mb-8 leading-relaxed">
+                Create an escrow payment link right now and share it directly in your buyer’s chat.
+              </p>
+              <div className="relative flex flex-wrap items-center justify-center gap-4">
+                <Link
+                  href="/create"
+                  className="group inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-[#FF5A36] to-[#FF3D5A] px-7 py-4 text-sm sm:text-base font-medium text-white shadow-ember hover:brightness-110 transition-all active:scale-[0.98]"
+                >
+                  <span>Create a payment request</span>
+                  <ArrowDiagonal className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-4 text-sm sm:text-base font-medium text-ink hover:bg-white/[0.08] transition-colors"
+                >
+                  Admin dispute console
+                </Link>
+              </div>
             </div>
-          </CardContent>
-        </Card>
-        <div className="hidden sm:block shrink-0">
-          <Seal label="Funds Secured" tone="seal" size={160} className="mx-auto" />
+          </Reveal>
         </div>
-      </section>
-
-      <section className="mb-24 relative">
-        <div className="absolute -inset-px bg-rule rounded-xl -z-10 blur-sm" />
-        <Card className="outline p-10 sm:p-14">
-          <CardHeader className="text-center mb-10">
-            <p className="font-mono text-xs tracking-[0.2em] text-ink-light uppercase mb-3">
-              Have a payment link?
-            </p>
-            <CardTitle className="text-2xl sm:text-3xl">Open a secure payment</CardTitle>
-          </CardHeader>
-          <CardContent className="pb-0">
-            <OpenLinkForm />
-          </CardContent>
-        </Card>
-      </section>
-
-      <section className="mb-24">
-        <div className="flex items-baseline justify-between mb-10">
-          <div>
-            <p className="font-mono text-xs tracking-[0.2em] text-ink-light uppercase mb-3">
-              How a deal moves through PactPay
-            </p>
-            
-          </div>
-        </div>
-        <ol className="space-y-0">
-          {STEPS.map((step) => (
-            <li
-              key={step.n}
-              className="grid grid-cols-[2.75rem_1fr] gap-6 py-6 ledger-rule first:border-t-0"
-            >
-              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-brass bg-brass/5 text-brass-dark font-mono text-sm">
-                {step.n}
-              </div>
-              <div>
-                <h3 className="font-display text-lg mb-1 text-ink">{step.title}</h3>
-                <p className="text-ink-light leading-relaxed">{step.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="relative pb-8">
-        <div className="absolute -inset-px bg-rule rounded-2xl -z-10 blur-sm" />
-        <Card className="outline p-10 sm:p-12 text-center">
-          <p className="font-mono text-xs tracking-[0.2em] text-ink-light uppercase mb-4">
-            Works wherever you already sell
-          </p>
-          <div className="flex flex-wrap justify-center gap-2">
-            {MEETING_PLACES.map((place) => (
-              <span
-                key={place}
-                className="text-sm border border-rule rounded-lg px-4 py-2 text-ink-light bg-vault hover:bg-paper/dim transition-colors"
-              >
-                {place}
-              </span>
-            ))}
-          </div>
-        </Card>
       </section>
     </main>
   );

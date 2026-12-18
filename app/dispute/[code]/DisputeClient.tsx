@@ -2,8 +2,19 @@
 
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Seal } from '@/components/ui';
-import { Card, CardHeader, CardTitle, CardContent, Button, Badge, Input, Textarea } from '@/components/ui';
+import { motion } from 'framer-motion';
+import { Upload, AlertCircle, UserCheck, Store } from 'lucide-react';
+import {
+  Seal,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  Button,
+  Badge,
+  Textarea,
+  Select,
+} from '@/components/ui';
 
 type Evidence = {
   id: string;
@@ -53,22 +64,39 @@ export function DisputeClient({ order, dispute: initialDispute }: { order: Order
 
   if (!role) {
     return (
-      <div className="mt-10 text-center py-12">
-        <h1 className="text-3xl sm:text-4xl font-display tracking-tight text-ink mb-4">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mt-8 text-center py-8"
+      >
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-brass mb-3">
+          Dispute Center · #{order.code}
+        </p>
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-3">
           Who are you on this order?
         </h1>
-        <p className="text-ink-light mb-8 max-w-md mx-auto">
-          This tells us how to label what you submit.
+        <p className="text-ink-light text-sm mb-8 max-w-md mx-auto">
+          This labels your dispute statements and evidence clearly for the reviewing admin.
         </p>
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button onClick={() => setRole('buyer')} className="flex-1 max-w-sm border border-rule bg-vault px-5 py-4 font-medium rounded-xl hover:bg-paper/dim transition-all duration-200 smooth">
-            I’m the buyer
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto">
+          <button
+            type="button"
+            onClick={() => setRole('buyer')}
+            className="flex flex-col items-center gap-3 rounded-2xl border border-white/15 bg-vault p-6 hover:border-brass/60 hover:bg-white/[0.04] transition-all"
+          >
+            <UserCheck className="w-6 h-6 text-brass" />
+            <span className="font-medium text-ink">I’m the buyer</span>
           </button>
-          <button onClick={() => setRole('seller')} className="flex-1 max-w-sm bg-ink text-vault px-5 py-4 font-medium rounded-xl hover:bg-ink/90 transition-all duration-200 smooth active:scale-[0.98]">
-            I’m the seller
+          <button
+            type="button"
+            onClick={() => setRole('seller')}
+            className="flex flex-col items-center gap-3 rounded-2xl border border-white/15 bg-vault p-6 hover:border-seal/60 hover:bg-white/[0.04] transition-all"
+          >
+            <Store className="w-6 h-6 text-seal" />
+            <span className="font-medium text-ink">I’m the seller</span>
           </button>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
@@ -139,159 +167,207 @@ export function DisputeClient({ order, dispute: initialDispute }: { order: Order
 
   if (dispute?.resolution) {
     return (
-      <div className="mt-10 text-center py-12">
-        <div className="flex justify-center mb-8">
-          <Seal
-            label={dispute.resolution === 'RELEASE' ? 'Released' : 'Refunded'}
-            sublabel={order.productName}
-            tone={dispute.resolution === 'RELEASE' ? 'seal' : 'rust'}
-            size={180}
-          />
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="space-y-8 py-6">
+        <div className="text-center">
+          <div className="flex justify-center mb-6">
+            <Seal
+              label={dispute.resolution === 'RELEASE' ? 'Released' : 'Refunded'}
+              sublabel={order.productName}
+              tone={dispute.resolution === 'RELEASE' ? 'seal' : 'rust'}
+              size={180}
+            />
+          </div>
+          <Card variant="elevated" className="max-w-md mx-auto p-8 text-center">
+            <CardHeader>
+              <CardTitle className="text-xl">
+                {dispute.resolution === 'RELEASE' ? 'Funds released' : 'Buyer refunded'}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pb-0">
+              <p className="text-sm text-ink-light leading-relaxed">
+                {dispute.resolution === 'RELEASE'
+                  ? 'PactPay reviewed this dispute and released the funds to the seller.'
+                  : 'PactPay reviewed this dispute and refunded the buyer.'}
+              </p>
+            </CardContent>
+          </Card>
         </div>
-        <Card className="max-w-sm mx-auto elevated p-8 text-center">
-          <CardHeader>
-            <CardTitle className="text-xl">
-              {dispute.resolution === 'RELEASE' ? 'Funds released' : 'Buyer refunded'}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-ink-light mb-6">
-              {dispute.resolution === 'RELEASE'
-                ? 'PactPay reviewed this dispute and released the funds to the seller.'
-                : 'PactPay reviewed this dispute and refunded the buyer.'}
-            </p>
-          </CardContent>
-        </Card>
         <EvidenceList items={dispute.evidence} />
-      </div>
+      </motion.div>
     );
   }
 
   if (!dispute) {
     return (
-      <div className="mt-8">
-        <p className="font-mono text-xs tracking-[0.2em] text-rust uppercase mb-2">Open a dispute</p>
-        <h1 className="text-3xl sm:text-4xl font-display tracking-tight text-ink mb-4">{order.productName}</h1>
-        <p className="text-ink-light leading-relaxed mb-8 max-w-lg">
-          Opening a dispute pauses this order. An admin will review evidence
-          from both sides and decide whether to release the funds to the seller
-          or refund the buyer.
-        </p>
-        <Card className="elevated">
-          <CardHeader className="pb-6">
-            <CardTitle className="text-sm">What went wrong?</CardTitle>
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+        <div>
+          <p className="font-mono text-[11px] tracking-[0.22em] text-rust uppercase mb-2">
+            Open a dispute · #{order.code}
+          </p>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-3">
+            {order.productName}
+          </h1>
+          <p className="text-sm text-ink-light leading-relaxed max-w-lg">
+            Opening a dispute freezes escrow release. A PactPay admin will review evidence from both sides before deciding whether to release funds or refund.
+          </p>
+        </div>
+
+        <Card variant="elevated" className="p-6 sm:p-8">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-lg">What went wrong?</CardTitle>
           </CardHeader>
-          <CardContent className="pb-0 space-y-4">
+          <CardContent className="pb-0">
             <form onSubmit={handleOpenDispute} className="space-y-5">
               <div>
                 <label className="block text-sm font-medium mb-2 text-ink">Describe the issue</label>
-                <textarea
+                <Textarea
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   rows={4}
                   required
-                  className="w-full rounded-lg border border-rule bg-vault px-4 py-2.5 placeholder:text-ink-light/50 focus:border-brass focus:ring-1 focus:ring-brass"
-                  placeholder="Item never arrived, doesn’t match the listing, etc."
+                  placeholder="Item never arrived, doesn’t match the listing, damaged on arrival, etc."
                 />
               </div>
               {error && (
-                <div className="rounded-lg border border-rustLight bg-rustLight/50 px-4 py-3 text-rust text-sm">
-                  {error}
+                <div className="flex items-start gap-2.5 rounded-xl border border-rust/40 bg-rustLight px-4 py-3 text-rust text-sm">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{error}</span>
                 </div>
               )}
-              <button
-                type="submit"
-                disabled={working}
-                className="w-full bg-ink text-vault px-5 py-4 font-medium rounded-xl hover:bg-ink/90 transition-all duration-200 smooth active:scale-[0.98] disabled:opacity-50 text-lg"
-              >
-                {working ? 'Opening…' : 'Open dispute'}
-              </button>
+              <Button type="submit" disabled={working} size="lg" className="w-full">
+                {working ? 'Opening dispute…' : 'Open dispute'}
+              </Button>
             </form>
           </CardContent>
         </Card>
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div className="mt-8">
-      <p className="font-mono text-xs tracking-[0.2em] text-brass uppercase mb-2">Dispute under review</p>
-      <h1 className="text-3xl sm:text-4xl font-display tracking-tight text-ink mb-2">{order.productName}</h1>
-      {dispute.reason && <p className="text-ink-light leading-relaxed mb-8">&quot;{dispute.reason}&quot;</p>}
+    <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+      <div>
+        <div className="flex flex-wrap items-center gap-2.5 mb-2">
+          <Badge variant="warning">Dispute under review</Badge>
+          <span className="font-mono text-xs text-ink-muted">Submitting as {role}</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2">
+          {order.productName}
+        </h1>
+        {dispute.reason && (
+          <p className="text-sm text-ink-light leading-relaxed">
+            “{dispute.reason}”
+          </p>
+        )}
+      </div>
 
-      <Card className="mb-8">
-        <CardHeader className="pb-6">
-          <CardTitle className="text-sm">Add evidence</CardTitle>
+      <Card variant="elevated" className="p-6 sm:p-8">
+        <CardHeader className="pb-4 border-b border-white/[0.08] mb-5">
+          <CardTitle className="text-lg">Add evidence</CardTitle>
         </CardHeader>
-        <CardContent className="pb-0 space-y-4">
+        <CardContent className="pb-0">
           <form onSubmit={handleSubmitEvidence} className="space-y-4">
-            <p className="text-sm font-medium text-ink">Evidence type</p>
-            <select
-              value={evType}
-              onChange={(e) => { setEvType(e.target.value); setEvText(''); setEvFile(null); }}
-              className="w-full h-11 rounded-lg border border-rule bg-vault px-4 py-2.5 text-sm focus:border-brass focus:ring-1 focus:ring-brass"
-            >
-              {EVIDENCE_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>{t.label}</option>
-              ))}
-            </select>
+            <div>
+              <label className="block text-sm font-medium mb-2 text-ink">Evidence type</label>
+              <Select
+                value={evType}
+                onChange={(e) => {
+                  setEvType(e.target.value);
+                  setEvText('');
+                  setEvFile(null);
+                }}
+              >
+                {EVIDENCE_TYPES.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+
             {EVIDENCE_TYPES.find((t) => t.value === evType)?.kind === 'file' ? (
               <div>
-                <label className="block text-sm font-medium mb-2 text-ink">Upload file</label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setEvFile(e.target.files?.[0] ?? null)}
-                  className="w-full block text-sm text-ink-light"
-                />
+                <label className="block text-sm font-medium mb-2 text-ink">Upload image</label>
+                <label className="flex items-center justify-center gap-2.5 rounded-xl border border-dashed border-white/20 bg-[#090B10] px-4 py-6 text-sm text-ink-light hover:border-brass/60 hover:text-ink cursor-pointer transition-colors">
+                  <Upload className="w-4 h-4 text-brass" />
+                  <span>{evFile ? evFile.name : 'Choose photo or screenshot'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setEvFile(e.target.files?.[0] ?? null)}
+                    className="sr-only"
+                  />
+                </label>
               </div>
             ) : (
-              <Textarea
-                value={evText}
-                onChange={(e) => setEvText(e.target.value)}
-                rows={3}
-                placeholder={evType === 'tracking_proof' ? 'Paste tracking link or status text' : 'Add a note'}
-              />
-            )}
-            {error && (
-              <div className="rounded-lg border border-rustLight bg-rustLight/50 px-4 py-3 text-rust text-sm">
-                {error}
+              <div>
+                <label className="block text-sm font-medium mb-2 text-ink">Details</label>
+                <Textarea
+                  value={evText}
+                  onChange={(e) => setEvText(e.target.value)}
+                  rows={3}
+                  placeholder={evType === 'tracking_proof' ? 'Paste tracking link or status text' : 'Add a clear note'}
+                />
               </div>
             )}
-            <button
-              type="submit"
-              disabled={working}
-              className="w-full bg-ink text-vault px-5 py-4 font-medium rounded-xl hover:bg-ink/90 transition-all duration-200 smooth active:scale-[0.98] disabled:opacity-50 text-lg"
-            >
+
+            {error && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-rust/40 bg-rustLight px-4 py-3 text-rust text-sm">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <Button type="submit" disabled={working} size="lg" className="w-full">
               {working ? 'Submitting…' : 'Submit evidence'}
-            </button>
+            </Button>
           </form>
         </CardContent>
       </Card>
 
       <EvidenceList items={dispute.evidence} />
-    </div>
+    </motion.div>
   );
 }
 
 function EvidenceList({ items }: { items: Evidence[] }) {
   if (items.length === 0) {
-    return <p className="text-ink-light text-sm mb-8">No evidence submitted yet.</p>;
+    return (
+      <p className="text-ink-muted text-sm font-mono py-2">
+        No evidence submitted yet.
+      </p>
+    );
   }
   return (
-    <div>
-      <p className="text-sm font-medium text-ink mb-4">Evidence submitted</p>
-      <ul className="space-y-4">
+    <div className="space-y-4">
+      <p className="font-mono text-xs uppercase tracking-widest text-ink-light">
+        Evidence Log ({items.length})
+      </p>
+      <ul className="space-y-3">
         {items.map((item) => (
-          <li key={item.id} className="rounded-lg border border-rule bg-vault p-4">
-            <p className="text-xs font-mono text-ink-light mb-2 uppercase tracking-wide">
-              {item.type.replace('_', ' ')} · from {item.submittedBy}
-            </p>
+          <li
+            key={item.id}
+            className="rounded-2xl border border-white/[0.08] bg-vault p-5"
+          >
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <Badge variant={item.submittedBy === 'buyer' ? 'warning' : 'success'}>
+                {item.type.replace('_', ' ')} · {item.submittedBy}
+              </Badge>
+              <span className="font-mono text-[11px] text-ink-muted">
+                {new Date(item.createdAt).toLocaleString()}
+              </span>
+            </div>
             {item.type === 'photo' || item.type === 'chat_screenshot' ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.content} alt={item.type} className="max-h-64 rounded-lg border border-rule" />
+              <img
+                src={item.content}
+                alt={item.type}
+                className="max-h-72 rounded-xl border border-white/10"
+              />
             ) : (
-              <p className="text-sm whitespace-pre-wrap text-ink-light">{item.content}</p>
+              <p className="text-sm whitespace-pre-wrap text-ink leading-relaxed">
+                {item.content}
+              </p>
             )}
           </li>
         ))}

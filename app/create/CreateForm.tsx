@@ -2,25 +2,54 @@
 
 import Link from 'next/link';
 import { useState, useEffect, useCallback } from 'react';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription, Button, Input, Textarea, Badge, Seal } from '@/components/ui';
+import { useSearchParams } from 'next/navigation';
+import { motion } from 'framer-motion';
+import {
+  Copy,
+  Check,
+  Share2,
+  ShieldCheck,
+  Wallet,
+  Sparkles,
+  AlertCircle,
+} from 'lucide-react';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  CardDescription,
+  Button,
+  Badge,
+  Input,
+  Textarea,
+  Seal,
+} from '@/components/ui';
+import { ArrowDiagonal } from '@/components/MotionPrimitives';
+import { saveRecentDeal } from '@/components/InteractiveTools';
 
-type Result = { code: string } | null;
+type Result = { code: string; productName: string; amountNgn: number } | null;
 
 export function CreateForm() {
-  const [amountNgn, setAmountNgn]       = useState('');
-  const [usdcPreview, setUsdcPreview]   = useState<string | null>(null);
-  const [rateLoading, setRateLoading]   = useState(false);
-  const [submitting, setSubmitting]     = useState(false);
-  const [error, setError]               = useState<string | null>(null);
-  const [result, setResult]             = useState<Result>(null);
-  const [copied, setCopied]             = useState(false);
+  const searchParams = useSearchParams();
+  const initialAmount = searchParams.get('amount') ?? '';
 
-  // Fetch live USDC preview whenever the NGN amount changes
+  const [amountNgn, setAmountNgn] = useState(initialAmount);
+  const [usdcPreview, setUsdcPreview] = useState<string | null>(null);
+  const [rateLoading, setRateLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<Result>(null);
+  const [copied, setCopied] = useState(false);
+
   const fetchPreview = useCallback(async (ngn: number) => {
-    if (!ngn || ngn <= 0) { setUsdcPreview(null); return; }
+    if (!ngn || ngn <= 0) {
+      setUsdcPreview(null);
+      return;
+    }
     setRateLoading(true);
     try {
-      const res  = await fetch('/api/exchange-rate');
+      const res = await fetch('/api/exchange-rate');
       const rate = await res.json();
       if (rate.ngnPerUsdc) {
         const usdc = ngn / rate.ngnPerUsdc;
@@ -35,9 +64,11 @@ export function CreateForm() {
 
   useEffect(() => {
     const parsed = parseFloat(amountNgn);
-    if (!parsed) { setUsdcPreview(null); return; }
-    // Debounce so we don't hit the API on every keystroke
-    const t = setTimeout(() => fetchPreview(parsed), 500);
+    if (!parsed) {
+      setUsdcPreview(null);
+      return;
+    }
+    const t = setTimeout(() => fetchPreview(parsed), 400);
     return () => clearTimeout(t);
   }, [amountNgn, fetchPreview]);
 
@@ -48,24 +79,40 @@ export function CreateForm() {
     const form = e.currentTarget;
     const data = new FormData(form);
 
+    const productName = String(data.get('productName') || '');
+    const parsedNgn = parseFloat(String(data.get('amountNgn') || '0'));
+
     const payload = {
-      productName:           String(data.get('productName') || ''),
-      productDescription:    String(data.get('productDescription') || ''),
-      amountNgn:             parseFloat(String(data.get('amountNgn') || '0')),
-      estimatedDeliveryDays: parseInt(String(data.get('estimatedDeliveryDays') || '0'), 10),
-      buyerName:             String(data.get('buyerName') || ''),
-      sellerWallet:          String(data.get('sellerWallet') || ''),
+      productName,
+      productDescription: String(data.get('productDescription') || ''),
+      amountNgn: parsedNgn,
+      estimatedDeliveryDays: parseInt(
+        String(data.get('estimatedDeliveryDays') || '0'),
+        10
+      ),
+      buyerName: String(data.get('buyerName') || ''),
+      sellerWallet: String(data.get('sellerWallet') || ''),
     };
 
     try {
-      const res  = await fetch('/api/requests', {
-        method:  'POST',
+      const res = await fetch('/api/requests', {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify(payload),
+        body: JSON.stringify(payload),
       });
       const json = await res.json();
-      if (!res.ok) { setError(json.error || 'Something went wrong.'); return; }
-      setResult({ code: json.code });
+      if (!res.ok) {
+        setError(json.error || 'Something went wrong.');
+        return;
+      }
+      saveRecentDeal({
+        code: json.code,
+        productName,
+        amountNgn: parsedNgn,
+        role: 'seller',
+        savedAt: Date.now(),
+      });
+      setResult({ code: json.code, productName, amountNgn: parsedNgn });
     } catch {
       setError('Could not reach the server. Check your connection and try again.');
     } finally {
@@ -74,204 +121,288 @@ export function CreateForm() {
   }
 
   if (result) {
-    const base       = typeof window !== 'undefined' ? window.location.origin : '';
-    const payLink    = `${base}/pay/${result.code}`;
-    const manageLink = `${base}/order/${result.code}/manage`;
+    const base = typeof window !== 'undefined' ? window.location.origin : '';
+    const payLink = `${base}/pay/${result.code}`;
+    const manageLink = `/order/${result.code}/manage`;
+    const whatsappHref = `https://wa.me/?text=${encodeURIComponent(
+      `Here is the secure PactPay escrow link for ${result.productName} (₦${result.amountNgn.toLocaleString()}): ${payLink}`
+    )}`;
+
     return (
-      <div className="space-y-6">
-        <Card className="elevated">
-          <CardHeader className="mb-6">
-            <div className="flex items-center gap-2 mb-3">
-              <Badge variant="success" className="text-[10px]">
-                Escrow created on Solana ✓
-              </Badge>
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="space-y-6"
+      >
+        <Card variant="elevated" className="p-7 sm:p-10">
+          <div className="flex flex-col sm:flex-row items-center gap-6 pb-8 mb-6 border-b border-white/[0.08]">
+            <Seal label="Initialized" sublabel={result.code} tone="seal" size={136} />
+            <div className="text-center sm:text-left space-y-2">
+              <Badge variant="success">Escrow initialized on Solana</Badge>
+              <h2 className="text-2xl sm:text-3xl font-semibold text-ink">
+                Payment link ready
+              </h2>
+              <p className="text-sm text-ink-light leading-relaxed">
+                Send this checkout link to your buyer. Once they pay in Naira via Paystack, USDC is locked in escrow until they confirm delivery.
+              </p>
             </div>
-            <CardTitle className="text-xl">Request created</CardTitle>
-            <CardDescription className="mb-0">Send this link to your buyer:</CardDescription>
-          </CardHeader>
-          <CardContent className="pb-0 space-y-4">
-            <div className="flex items-center justify-between bg-paper/dim border border-rule rounded-xl px-4 py-3 font-mono text-sm text-ink break-all">
-              {payLink}
-              <button
-                onClick={() => {
-                  navigator.clipboard.writeText(payLink);
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1800);
-                }}
-                className="ml-3 p-2 border border-rule rounded-lg text-ink-light hover:bg-paper/dim transition-colors"
-                aria-label="Copy payment link"
-              >
-                {copied ? '✓' : '📋'}
-              </button>
+          </div>
+
+          <div className="space-y-5">
+            <div>
+              <span className="block font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-2">
+                Buyer Checkout Link
+              </span>
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-white/15 bg-[#08090C] px-4 py-3.5 font-mono text-xs sm:text-sm text-ink break-all">
+                <span>{payLink}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(payLink);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 1800);
+                  }}
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.05] px-3 py-1.5 text-xs text-ink hover:border-brass transition-colors"
+                  aria-label="Copy payment link"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-seal" />
+                      <span className="text-seal">Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-            <p className="text-sm text-ink-light leading-relaxed">
-              Once the buyer pays in Naira through Paystack, the equivalent
-              USDC is automatically locked in the on-chain escrow vault. You
-              will receive USDC to your Solana wallet when the buyer confirms
-              delivery.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3">
+
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <Link
                 href={manageLink}
-                className="flex-1 flex items-center justify-center gap-2 bg-ink text-vault px-5 py-3 font-medium rounded-xl hover:bg-ink/90 transition-all duration-200 smooth active:scale-[0.98]"
+                className="group flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5A36] to-[#FF3D5A] px-5 py-3.5 text-sm font-medium text-white shadow-ember hover:brightness-110 transition-all"
               >
-                Open order management →
+                <span>Open seller management</span>
+                <ArrowDiagonal className="w-4 h-4" />
               </Link>
-              <Button variant="outline" size="sm">
-                Share link
-              </Button>
+
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-3.5 text-sm font-medium text-ink hover:bg-white/[0.08] transition-colors"
+              >
+                <Share2 className="w-4 h-4 text-seal" />
+                <span>Share via WhatsApp</span>
+              </a>
             </div>
-          </CardContent>
+          </div>
         </Card>
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <Card className="elevated p-8 sm:p-12">
-      <CardHeader className="mb-10">
-        <div className="flex items-center gap-2 mb-4">
-          <Badge variant="warning" className="text-[10px]">
-            New escrow request
-          </Badge>
-        </div>
-        <CardTitle className="text-3xl leading-tight">Create a payment request</CardTitle>
-        <CardDescription className="mt-3">
-          Set the price, add a description, and your buyer will pay securely
-          into escrow.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="pb-0 space-y-8">
-        <form onSubmit={handleSubmit} className="space-y-8">
-          <Field
-            label="Product name"
-            name="productName"
-            required
-            placeholder="iPhone 14 Pro, 256GB"
-          />
-          <FieldArea
-            label="Product description"
-            name="productDescription"
-            placeholder="Pristine condition, original box, charger included."
-          />
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <Card variant="elevated" className="p-6 sm:p-10">
+        <CardHeader className="pb-6 mb-6 border-b border-white/[0.08]">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <Badge variant="warning">
+              <Sparkles className="w-3 h-3" />
+              Solana Vault Setup
+            </Badge>
+            <span className="font-mono text-[11px] text-ink-muted">
+              Step 1 of 1
+            </span>
+          </div>
+          <CardTitle className="text-2xl">Order details</CardTitle>
+          <CardDescription>
+            Buyers see these exact terms before paying into escrow.
+          </CardDescription>
+        </CardHeader>
 
-          {/* NGN price field with live USDC preview */}
-          <div>
-            <label className="block text-sm font-medium mb-2 text-ink" htmlFor="amountNgn">
-              Price (₦ Naira)
-              <span className="ml-1 text-rust text-xs font-normal">*</span>
-            </label>
-            <input
-              id="amountNgn"
-              name="amountNgn"
-              type="number"
+        <CardContent className="pb-0">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <Field
+              label="Product name"
+              name="productName"
               required
-              min="1"
-              step="1"
-              value={amountNgn}
-              onChange={e => setAmountNgn(e.target.value)}
-              placeholder="150,000"
-              className="w-full h-11 rounded-lg border border-rule bg-vault px-4 py-2.5 text-sm placeholder:text-ink-light/50 focus:border-brass focus:ring-1 focus:ring-brass"
+              placeholder="iPhone 14 Pro, 256GB"
             />
-            {/* Live USDC equivalent */}
-            <div className="mt-2 min-h-[1.25rem]">
-              {rateLoading && (
-                <p className="text-xs text-ink-light">Fetching live rate…</p>
-              )}
-              {!rateLoading && usdcPreview && (
-                <p className="text-xs font-mono text-seal-dark">
-                  ≈ {usdcPreview} USDC at today’s rate — this is what gets locked in escrow
-                </p>
-              )}
-            </div>
-          </div>
 
-          <Field
-            label="Estimated delivery (days)"
-            name="estimatedDeliveryDays"
-            type="number"
-            min="1"
-            required
-            placeholder="3"
-          />
-
-          <div>
-            <label className="block text-sm font-medium mb-2 text-ink" htmlFor="sellerWallet">
-              Your Solana wallet address
-              <span className="ml-1 text-rust text-xs font-normal">*</span>
-            </label>
-            <input
-              id="sellerWallet"
-              name="sellerWallet"
-              type="text"
-              required
-              placeholder="The USDC will be released here on delivery"
-              className="w-full h-11 rounded-lg border border-rule bg-vault px-4 py-2.5 font-mono text-sm placeholder:text-ink-light/50 focus:border-brass focus:ring-1 focus:ring-brass"
+            <FieldArea
+              label="Product description"
+              name="productDescription"
+              placeholder="Pristine condition, original box, charger included."
             />
-            <p className="text-xs text-ink-light mt-2 leading-relaxed">
-              Open Phantom → tap your wallet name at the top → copy the address.
-              This is where you receive USDC when the buyer confirms delivery.
-            </p>
-          </div>
 
-          <Field
-            label="Buyer name"
-            name="buyerName"
-            placeholder="So the buyer recognises the request (optional)"
-          />
-
-          {error && (
-            <div className="rounded-lg border border-rustLight bg-rustLight/50 px-4 py-3 text-rust text-sm">
-              {error}
+            {/* NGN price field with live USDC preview */}
+            <div>
+              <label
+                className="block text-sm font-medium mb-2 text-ink"
+                htmlFor="amountNgn"
+              >
+                Price (₦ Naira)
+                <span className="ml-1 text-brass text-xs font-normal">*</span>
+              </label>
+              <Input
+                id="amountNgn"
+                name="amountNgn"
+                type="number"
+                required
+                min="1"
+                step="1"
+                value={amountNgn}
+                onChange={(e) => setAmountNgn(e.target.value)}
+                placeholder="150000"
+                className="font-mono text-base h-12"
+              />
+              <div className="mt-2.5 min-h-[1.5rem]">
+                {rateLoading && (
+                  <p className="font-mono text-xs text-ink-light">
+                    Fetching live NGN/USDC rate…
+                  </p>
+                )}
+                {!rateLoading && usdcPreview && (
+                  <p className="inline-flex items-center gap-2 rounded-lg border border-seal/25 bg-seal-light px-3 py-1.5 font-mono text-xs text-emerald-300">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    ≈ {usdcPreview} USDC locked in escrow at today’s rate
+                  </p>
+                )}
+              </div>
             </div>
-          )}
 
-          <div className="pt-4">
-            <Button
-              type="submit"
-              disabled={submitting}
-              className="w-full text-lg"
-            >
-              {submitting ? 'Creating escrow on Solana…' : 'Generate secure payment link'}
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <Field
+                label="Estimated delivery (days)"
+                name="estimatedDeliveryDays"
+                type="number"
+                min="1"
+                required
+                placeholder="3"
+              />
+
+              <Field
+                label="Buyer name"
+                name="buyerName"
+                placeholder="Optional — helps buyer recognize link"
+              />
+            </div>
+
+            <div>
+              <label
+                className="flex items-center gap-2 text-sm font-medium mb-2 text-ink"
+                htmlFor="sellerWallet"
+              >
+                <Wallet className="w-4 h-4 text-brass" />
+                <span>Your Solana wallet address</span>
+                <span className="text-brass text-xs font-normal">*</span>
+              </label>
+              <Input
+                id="sellerWallet"
+                name="sellerWallet"
+                type="text"
+                required
+                placeholder="USDC will be released here on delivery"
+                className="font-mono text-xs sm:text-sm h-12"
+              />
+              <p className="text-xs text-ink-light mt-2 leading-relaxed">
+                Open Phantom → copy your Solana public address. USDC releases here automatically when the buyer confirms delivery.
+              </p>
+            </div>
+
+            {error && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-rust/40 bg-rustLight px-4 py-3 text-rust text-sm">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="pt-2">
+              <Button
+                type="submit"
+                disabled={submitting}
+                size="lg"
+                className="w-full"
+              >
+                {submitting
+                  ? 'Creating escrow on Solana…'
+                  : 'Generate secure payment link'}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 }
 
-function Field({ label, name, type = 'text', required, placeholder, min }: {
-  label: string; name: string; type?: string;
-  required?: boolean; placeholder?: string; min?: string;
+function Field({
+  label,
+  name,
+  type = 'text',
+  required,
+  placeholder,
+  min,
+}: {
+  label: string;
+  name: string;
+  type?: string;
+  required?: boolean;
+  placeholder?: string;
+  min?: string;
 }) {
   return (
     <div>
       <label className="block text-sm font-medium mb-2 text-ink" htmlFor={name}>
         {label}
-        {required
-          ? <span className="ml-1 text-rust text-xs font-normal">*</span>
-          : <span className="ml-1 text-ink-light text-xs font-normal">(optional)</span>}
+        {required ? (
+          <span className="ml-1 text-brass text-xs font-normal">*</span>
+        ) : (
+          <span className="ml-1.5 text-ink-muted text-xs font-normal">
+            (optional)
+          </span>
+        )}
       </label>
-      <input
-        id={name} name={name} type={type}
-        required={required} placeholder={placeholder} min={min}
-        className="w-full h-11 rounded-lg border border-rule bg-vault px-4 py-2.5 placeholder:text-ink-light/50 focus:border-brass focus:ring-1 focus:ring-brass"
+      <Input
+        id={name}
+        name={name}
+        type={type}
+        required={required}
+        placeholder={placeholder}
+        min={min}
+        className="h-12"
       />
     </div>
   );
 }
 
-function FieldArea({ label, name, placeholder }: { label: string; name: string; placeholder?: string }) {
+function FieldArea({
+  label,
+  name,
+  placeholder,
+}: {
+  label: string;
+  name: string;
+  placeholder?: string;
+}) {
   return (
     <div>
       <label className="block text-sm font-medium mb-2 text-ink" htmlFor={name}>
-        {label} <span className="ml-1 text-ink-light text-xs font-normal">(optional)</span>
+        {label}{' '}
+        <span className="ml-1 text-ink-muted text-xs font-normal">
+          (optional)
+        </span>
       </label>
-      <textarea
-        id={name} name={name} rows={3} placeholder={placeholder}
-        className="w-full rounded-lg border border-rule bg-vault px-4 py-2.5 placeholder:text-ink-light/50 focus:border-brass focus:ring-1 focus:ring-brass"
-      />
+      <Textarea id={name} name={name} rows={3} placeholder={placeholder} />
     </div>
   );
 }

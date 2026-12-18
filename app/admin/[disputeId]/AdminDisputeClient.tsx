@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Seal } from '@/components/ui';
-import { Card, CardHeader, CardTitle, CardContent, Button, Badge } from '@/components/ui';
+import { motion } from 'framer-motion';
+import { AlertCircle } from 'lucide-react';
+import { Seal, Card, CardHeader, CardTitle, CardContent, Badge, Button } from '@/components/ui';
 
 type Evidence = {
   id: string;
@@ -109,102 +109,102 @@ export function AdminDisputeClient({ disputeId }: { disputeId: string }) {
 
   if (error && !dispute) {
     return (
-      <main className="mx-auto max-w-lg px-6 py-20 text-center">
-        <div className="rounded-lg border border-rustLight bg-rustLight/50 p-6 inline-block">
-          <p className="text-rust text-sm">{error}</p>
+      <div className="max-w-lg mx-auto py-16 text-center">
+        <div className="inline-flex items-center gap-2.5 rounded-xl border border-rust/40 bg-rustLight px-5 py-4 text-rust text-sm">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
         </div>
-      </main>
+      </div>
     );
   }
 
   if (!dispute) {
     return (
-      <main className="mx-auto max-w-lg px-6 py-20 text-center">
-        <p className="text-ink-light">Loading…</p>
-      </main>
+      <div className="py-20 text-center font-mono text-sm text-ink-light">
+        Loading dispute record…
+      </div>
     );
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-20">
-      <div className="flex items-baseline justify-between mb-10">
-        <Link
-          href="/admin"
-          className="text-sm text-ink-light hover:text-ink underline-offset-4 hover:underline"
-        >
-          ← All disputes
-        </Link>
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="space-y-8"
+    >
+      <div>
+        <div className="flex flex-wrap items-center gap-2.5 mb-3">
+          <Badge variant="warning">#{dispute.order.code}</Badge>
+          <Badge variant="secondary">Opened by {dispute.openedBy}</Badge>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2">
+          {dispute.order.productName}
+        </h1>
+        <p className="font-mono text-sm text-ink-light">
+          ₦{dispute.order.amountNgn.toLocaleString()} ·{' '}
+          <span className="text-seal">{dispute.order.amountUsdc.toFixed(2)} USDC</span>
+        </p>
       </div>
 
-      <h1 className="text-3xl sm:text-4xl font-display tracking-tight text-ink mb-1">
-        {dispute.order.productName}
-      </h1>
-
-      <p className="font-mono text-sm text-ink-light mb-10">
-        ₦{dispute.order.amountNgn.toLocaleString()} • {dispute.order.code}
-      </p>
-
-      <Card className="mb-8">
-        <CardHeader className="pb-6">
-          <CardTitle className="text-sm">Dispute details</CardTitle>
-        </CardHeader>
-        <CardContent className="pb-0 space-y-4">
-          <div className="flex items-start gap-3">
-            <Badge variant="secondary" className="text-[10px]">
-              Opened by {dispute.openedBy}
-            </Badge>
-          </div>
-          {dispute.reason && (
-            <p className="leading-relaxed text-ink-light">
-              "{dispute.reason}"
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <Card className="mb-0">
-          <CardHeader className="pb-6">
-            <CardTitle className="text-sm">Order summary</CardTitle>
+      {dispute.reason && (
+        <Card className="p-6">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-xs font-mono uppercase tracking-widest text-ink-muted">
+              Dispute Reason
+            </CardTitle>
           </CardHeader>
-          <CardContent className="pb-0 space-y-3">
-            <Row label="Product" value={dispute.order.productDescription || '—'} />
+          <CardContent className="pb-0">
+            <p className="text-ink leading-relaxed">“{dispute.reason}”</p>
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card variant="elevated" className="p-6 sm:p-7">
+          <CardHeader className="pb-4 border-b border-white/[0.08]">
+            <CardTitle className="text-sm font-mono uppercase tracking-widest text-ink-light">
+              Order Summary
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pb-0 pt-2">
+            <Row label="Description" value={dispute.order.productDescription || '—'} />
             <Row label="Amount" value={`₦${dispute.order.amountNgn.toLocaleString()}`} highlight />
-            <Row label="Locked as USDC" value={dispute.order.amountUsdc.toFixed(2)} mono />
+            <Row label="Locked USDC" value={`${dispute.order.amountUsdc.toFixed(2)} USDC`} mono />
             <Row label="Seller wallet" value={dispute.order.sellerWallet} mono />
-            <Row label="Order status" value={dispute.order.status} />
+            <Row label="Status" value={dispute.order.status} />
           </CardContent>
         </Card>
 
-        <Card className="mb-0">
-          <CardHeader className="pb-6">
-            <CardTitle className="text-sm">Evidence ({dispute.evidence.length})</CardTitle>
+        <Card variant="elevated" className="p-6 sm:p-7">
+          <CardHeader className="pb-4 border-b border-white/[0.08]">
+            <CardTitle className="text-sm font-mono uppercase tracking-widest text-ink-light">
+              Evidence ({dispute.evidence.length})
+            </CardTitle>
           </CardHeader>
-          <CardContent className="pb-0">
+          <CardContent className="pb-0 pt-4">
             {dispute.evidence.length === 0 ? (
-              <p className="text-ink-light text-sm">No evidence submitted yet.</p>
+              <p className="text-ink-muted text-sm">No evidence submitted yet.</p>
             ) : (
               <ul className="space-y-4">
                 {dispute.evidence.map((item) => (
                   <li
                     key={item.id}
-                    className="rounded-lg border border-rule bg-vault p-4"
+                    className="rounded-xl border border-white/[0.08] bg-[#090B10] p-4"
                   >
-                    <p className="text-xs font-mono text-ink-light mb-2 uppercase tracking-wide">
-                      {item.type.replace('_', ' ')} • from {item.submittedBy} •{' '}
+                    <p className="text-[11px] font-mono text-ink-muted mb-2 uppercase tracking-wide">
+                      {item.type.replace('_', ' ')} · from {item.submittedBy} ·{' '}
                       {new Date(item.createdAt).toLocaleString()}
                     </p>
 
-                    {item.type === 'photo' ||
-                    item.type === 'chat_screenshot' ? (
+                    {item.type === 'photo' || item.type === 'chat_screenshot' ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={item.content}
                         alt={item.type}
-                        className="max-h-64 rounded-lg border border-rule"
+                        className="max-h-64 rounded-lg border border-white/10"
                       />
                     ) : (
-                      <p className="text-sm whitespace-pre-wrap text-ink-light">
+                      <p className="text-sm whitespace-pre-wrap text-ink leading-relaxed">
                         {item.content}
                       </p>
                     )}
@@ -217,61 +217,69 @@ export function AdminDisputeClient({ disputeId }: { disputeId: string }) {
       </div>
 
       {error && (
-        <p className="text-rust text-sm mb-6">{error}</p>
+        <div className="flex items-start gap-2.5 rounded-xl border border-rust/40 bg-rustLight px-4 py-3 text-rust text-sm">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>{error}</span>
+        </div>
       )}
 
       {dispute.resolution ? (
-        <div className="text-center py-8">
-          <div className="flex justify-center mb-6">
+        <div className="text-center py-6">
+          <div className="flex justify-center mb-4">
             <Seal
-              label={
-                dispute.resolution === 'RELEASE'
-                  ? 'Released'
-                  : 'Refunded'
-              }
-              tone={
-                dispute.resolution === 'RELEASE'
-                  ? 'seal'
-                  : 'rust'
-              }
-              size={160}
+              label={dispute.resolution === 'RELEASE' ? 'Released' : 'Refunded'}
+              tone={dispute.resolution === 'RELEASE' ? 'seal' : 'rust'}
+              size={168}
             />
           </div>
-
-          <p className="text-ink-light">
-            Resolution recorded.
-          </p>
+          <p className="text-sm text-ink-light font-mono">Resolution recorded.</p>
         </div>
       ) : (
         <div className="flex flex-col sm:flex-row gap-3">
-          <button
+          <Button
             onClick={() => resolve('RELEASE')}
             disabled={resolving}
-            className="flex-1 bg-seal text-vault px-6 py-4 font-medium rounded-xl hover:bg-seal-dark transition-all duration-200 smooth active:scale-[0.98] disabled:opacity-50 text-lg"
+            variant="success"
+            size="lg"
+            className="flex-1"
           >
             Release funds to seller
-          </button>
+          </Button>
 
-          <button
+          <Button
             onClick={() => resolve('REFUND')}
             disabled={resolving}
-            className="flex-1 border border-rust text-rust px-6 py-4 font-medium rounded-xl hover:bg-rustLight transition-all duration-200 smooth active:scale-[0.98] disabled:opacity-50 text-lg"
+            variant="danger"
+            size="lg"
+            className="flex-1"
           >
             Refund buyer
-          </button>
+          </Button>
         </div>
       )}
-    </main>
+    </motion.div>
   );
 }
 
-function Row({ label, value, mono, highlight }: {
-  label: string; value: string; mono?: boolean; highlight?: boolean;
+function Row({
+  label,
+  value,
+  mono,
+  highlight,
+}: {
+  label: string;
+  value: string;
+  mono?: boolean;
+  highlight?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-between py-3 border-b border-rule/60 last:border-b-0">
-      <dt className="text-ink-light text-sm">{label}</dt>
-      <dd className={`text-right ${mono ? 'font-mono text-sm' : ''} ${highlight ? 'font-semibold text-lg text-ink' : 'text-sm text-ink-light'}`}>
+    <div className="flex items-baseline justify-between gap-4 py-3 border-b border-white/[0.06] last:border-b-0">
+      <dt className="text-ink-light text-sm shrink-0">{label}</dt>
+      <dd
+        className={`text-right break-all ${mono ? 'font-mono text-xs sm:text-sm' : ''} ${
+          highlight ? 'font-semibold text-lg text-ink' : 'text-sm text-ink-light'
+        }`}
+      >
         {value}
       </dd>
     </div>
